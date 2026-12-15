@@ -38,7 +38,10 @@ from neo4j_graphrag.neo4j_queries import (
     get_search_query,
 )
 from neo4j_graphrag.retrievers.base import AsyncRetriever
-from neo4j_graphrag.utils.version_utils import supports_search_clause_async
+from neo4j_graphrag.utils.version_utils import (
+    should_fallback_from_search_clause,
+    supports_search_clause_async,
+)
 from neo4j_graphrag.types import (
     AsyncNeo4jDriverModel,
     AsyncVectorRetrieverModel,
@@ -170,7 +173,9 @@ class AsyncVectorRetriever(AsyncRetriever):
                 raise EmbeddingRequiredError(
                     "Embedding method required for text query."
                 )
-            query_vector = await asyncio.to_thread(self.embedder.embed_query, query_text)
+            query_vector = await asyncio.to_thread(
+                self.embedder.embed_query, query_text
+            )
             parameters["query_vector"] = query_vector
             del parameters["query_text"]
 
@@ -250,7 +255,7 @@ class AsyncVectorRetriever(AsyncRetriever):
             )
             records = result.records
         except neo4j.exceptions.ClientError as e:
-            if use_search_clause and "PropertyNotFound" in str(e):
+            if use_search_clause and should_fallback_from_search_clause(e):
                 logger.warning(
                     "SEARCH clause failed; falling back to procedure-based vector search. Error: %s",
                     e,
@@ -373,7 +378,9 @@ class AsyncVectorCypherRetriever(AsyncRetriever):
                 raise EmbeddingRequiredError(
                     "Embedding method required for text query."
                 )
-            query_vector = await asyncio.to_thread(self.embedder.embed_query, query_text)
+            query_vector = await asyncio.to_thread(
+                self.embedder.embed_query, query_text
+            )
             parameters["query_vector"] = query_vector
             del parameters["query_text"]
 
@@ -430,7 +437,9 @@ class AsyncVectorCypherRetriever(AsyncRetriever):
             )
         parameters.update(search_params)
 
-        logger.debug("AsyncVectorCypherRetriever Cypher parameters: %s", prettify(parameters))
+        logger.debug(
+            "AsyncVectorCypherRetriever Cypher parameters: %s", prettify(parameters)
+        )
         logger.debug("AsyncVectorCypherRetriever Cypher query: %s", search_query)
 
         try:
@@ -442,7 +451,7 @@ class AsyncVectorCypherRetriever(AsyncRetriever):
             )
             records = result.records
         except neo4j.exceptions.ClientError as e:
-            if use_search_clause and "PropertyNotFound" in str(e):
+            if use_search_clause and should_fallback_from_search_clause(e):
                 logger.warning(
                     "SEARCH clause failed; falling back to procedure-based vector search. Error: %s",
                     e,

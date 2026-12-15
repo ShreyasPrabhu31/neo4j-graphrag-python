@@ -12,11 +12,16 @@
 #  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 #  See the License for the specific language governing permissions and
 #  limitations under the License.
+from typing import TypeVar
+
 import neo4j
 from neo4j_graphrag import __version__
 
+# Accept either driver flavour and return the same type that was passed in.
+DriverT = TypeVar("DriverT", neo4j.Driver, neo4j.AsyncDriver)
+
 
 # Override user-agent used by neo4j package so we can measure usage of the package by version
-def override_user_agent(driver: neo4j.Driver) -> neo4j.Driver:
+def override_user_agent(driver: DriverT) -> DriverT:
     driver._pool.pool_config.user_agent = f"neo4j-graphrag-python/v{__version__}"
     return driver

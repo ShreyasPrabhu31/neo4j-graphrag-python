@@ -154,7 +154,9 @@ class AsyncHybridRetriever(AsyncRetriever):
                 raise EmbeddingRequiredError(
                     "Embedding method required for text query."
                 )
-            query_vector = await asyncio.to_thread(self.embedder.embed_query, query_text)
+            query_vector = await asyncio.to_thread(
+                self.embedder.embed_query, query_text
+            )
             parameters["query_vector"] = query_vector
 
         use_search_clause = False
@@ -163,7 +165,10 @@ class AsyncHybridRetriever(AsyncRetriever):
                 use_search_clause = True
 
         if use_search_clause:
-            if validated_data.ranker == HybridSearchRanker.LINEAR and validated_data.alpha:
+            if (
+                validated_data.ranker == HybridSearchRanker.LINEAR
+                and validated_data.alpha
+            ):
                 search_query_base = _build_hybrid_search_clause_query_linear(
                     vector_index_name=self.vector_index_name,
                     fulltext_index_name=self.fulltext_index_name,
@@ -194,7 +199,9 @@ class AsyncHybridRetriever(AsyncRetriever):
                 search_type=SearchType.HYBRID,
                 return_properties=self.return_properties,
                 embedding_node_property=self._embedding_node_property,
-                neo4j_version_is_5_23_or_above=getattr(self, "neo4j_version_is_5_23_or_above", True),
+                neo4j_version_is_5_23_or_above=getattr(
+                    self, "neo4j_version_is_5_23_or_above", True
+                ),
                 ranker=validated_data.ranker,
                 alpha=validated_data.alpha,
             )
@@ -323,7 +330,9 @@ class AsyncHybridCypherRetriever(AsyncRetriever):
                 raise EmbeddingRequiredError(
                     "Embedding method required for text query."
                 )
-            query_vector = await asyncio.to_thread(self.embedder.embed_query, query_text)
+            query_vector = await asyncio.to_thread(
+                self.embedder.embed_query, query_text
+            )
             parameters["query_vector"] = query_vector
 
         if query_params:
@@ -338,7 +347,10 @@ class AsyncHybridCypherRetriever(AsyncRetriever):
                 use_search_clause = True
 
         if use_search_clause:
-            if validated_data.ranker == HybridSearchRanker.LINEAR and validated_data.alpha:
+            if (
+                validated_data.ranker == HybridSearchRanker.LINEAR
+                and validated_data.alpha
+            ):
                 search_query_base = _build_hybrid_search_clause_query_linear(
                     vector_index_name=self.vector_index_name,
                     fulltext_index_name=self.fulltext_index_name,
@@ -356,7 +368,9 @@ class AsyncHybridCypherRetriever(AsyncRetriever):
             search_query, _ = get_search_query(
                 search_type=SearchType.HYBRID,
                 retrieval_query=self.retrieval_query,
-                neo4j_version_is_5_23_or_above=getattr(self, "neo4j_version_is_5_23_or_above", True),
+                neo4j_version_is_5_23_or_above=getattr(
+                    self, "neo4j_version_is_5_23_or_above", True
+                ),
                 ranker=validated_data.ranker,
                 alpha=validated_data.alpha,
             )
@@ -364,7 +378,9 @@ class AsyncHybridCypherRetriever(AsyncRetriever):
         if "ranker" in parameters:
             del parameters["ranker"]
 
-        logger.debug("AsyncHybridCypherRetriever Cypher parameters: %s", prettify(parameters))
+        logger.debug(
+            "AsyncHybridCypherRetriever Cypher parameters: %s", prettify(parameters)
+        )
         logger.debug("AsyncHybridCypherRetriever Cypher query: %s", search_query)
 
         try:

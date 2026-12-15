@@ -451,8 +451,11 @@ class AsyncRetriever(ABC):
     index_name: str
     VERIFY_NEO4J_VERSION = True
 
-    def __init__(self, driver: "neo4j.AsyncDriver", neo4j_database: Optional[str] = None):
+    def __init__(
+        self, driver: "neo4j.AsyncDriver", neo4j_database: Optional[str] = None
+    ):
         from neo4j_graphrag.utils import driver_config
+
         self.driver = driver_config.override_user_agent(driver)
         self.neo4j_database = neo4j_database
 

@@ -14,6 +14,7 @@
 #  limitations under the License.
 from __future__ import annotations
 
+from typing import Optional
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import neo4j
@@ -42,7 +43,11 @@ def embedder() -> MagicMock:
     return mock
 
 
-def _make_retriever(async_driver, index_name="my-index", embedder=None):
+def _make_retriever(
+    async_driver: MagicMock,
+    index_name: str = "my-index",
+    embedder: Optional[MagicMock] = None,
+) -> AsyncVectorRetriever:
     """Create AsyncVectorRetriever with mocked index info already set."""
     retriever = AsyncVectorRetriever(
         driver=async_driver,
@@ -57,6 +62,7 @@ def _make_retriever(async_driver, index_name="my-index", embedder=None):
 
 
 # ── Initialization ─────────────────────────────────────────────────────────────
+
 
 def test_async_vector_retriever_invalid_driver() -> None:
     with pytest.raises(RetrieverInitializationError):
@@ -74,6 +80,7 @@ def test_async_vector_retriever_init_ok(async_driver: MagicMock) -> None:
 
 
 # ── async_init ─────────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_async_vector_retriever_async_init(async_driver: MagicMock) -> None:
@@ -94,14 +101,20 @@ async def test_async_vector_retriever_async_init(async_driver: MagicMock) -> Non
 
 # ── search ─────────────────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
-async def test_async_vector_retriever_search_with_vector(async_driver: MagicMock) -> None:
+async def test_async_vector_retriever_search_with_vector(
+    async_driver: MagicMock,
+) -> None:
     mock_record = MagicMock(spec=neo4j.Record)
     mock_record.get = MagicMock(return_value=None)
     async_driver.execute_query.return_value = MagicMock(records=[mock_record])
 
     retriever = _make_retriever(async_driver)
-    with patch("neo4j_graphrag.retrievers.async_vector.supports_search_clause_async", new=AsyncMock(return_value=False)):
+    with patch(
+        "neo4j_graphrag.retrievers.async_vector.supports_search_clause_async",
+        new=AsyncMock(return_value=False),
+    ):
         result = await retriever.search(query_vector=[0.1, 0.2, 0.3], top_k=2)
 
     assert isinstance(result, RetrieverResult)
@@ -109,13 +122,18 @@ async def test_async_vector_retriever_search_with_vector(async_driver: MagicMock
 
 
 @pytest.mark.asyncio
-async def test_async_vector_retriever_search_with_text(async_driver: MagicMock, embedder: MagicMock) -> None:
+async def test_async_vector_retriever_search_with_text(
+    async_driver: MagicMock, embedder: MagicMock
+) -> None:
     mock_record = MagicMock(spec=neo4j.Record)
     mock_record.get = MagicMock(return_value=None)
     async_driver.execute_query.return_value = MagicMock(records=[mock_record])
 
     retriever = _make_retriever(async_driver, embedder=embedder)
-    with patch("neo4j_graphrag.retrievers.async_vector.supports_search_clause_async", new=AsyncMock(return_value=False)):
+    with patch(
+        "neo4j_graphrag.retrievers.async_vector.supports_search_clause_async",
+        new=AsyncMock(return_value=False),
+    ):
         result = await retriever.search(query_text="find something", top_k=3)
 
     assert isinstance(result, RetrieverResult)
@@ -123,21 +141,29 @@ async def test_async_vector_retriever_search_with_text(async_driver: MagicMock, 
 
 
 @pytest.mark.asyncio
-async def test_async_vector_retriever_search_no_embedder_raises(async_driver: MagicMock) -> None:
+async def test_async_vector_retriever_search_no_embedder_raises(
+    async_driver: MagicMock,
+) -> None:
     retriever = _make_retriever(async_driver)
-    with patch("neo4j_graphrag.retrievers.async_vector.supports_search_clause_async", new=AsyncMock(return_value=False)):
+    with patch(
+        "neo4j_graphrag.retrievers.async_vector.supports_search_clause_async",
+        new=AsyncMock(return_value=False),
+    ):
         with pytest.raises(EmbeddingRequiredError):
             await retriever.search(query_text="find something")
 
 
 @pytest.mark.asyncio
-async def test_async_vector_retriever_search_no_query_raises(async_driver: MagicMock) -> None:
+async def test_async_vector_retriever_search_no_query_raises(
+    async_driver: MagicMock,
+) -> None:
     retriever = _make_retriever(async_driver)
     with pytest.raises(SearchValidationError):
         await retriever.search()
 
 
 # ── AsyncVectorCypherRetriever ─────────────────────────────────────────────────
+
 
 def test_async_vector_cypher_retriever_init_ok(async_driver: MagicMock) -> None:
     retriever = AsyncVectorCypherRetriever(
@@ -159,7 +185,9 @@ def test_async_vector_cypher_retriever_invalid_driver() -> None:
 
 
 @pytest.mark.asyncio
-async def test_async_vector_cypher_retriever_search(async_driver: MagicMock, embedder: MagicMock) -> None:
+async def test_async_vector_cypher_retriever_search(
+    async_driver: MagicMock, embedder: MagicMock
+) -> None:
     mock_record = MagicMock(spec=neo4j.Record)
     mock_record.get = MagicMock(return_value=None)
     async_driver.execute_query.return_value = MagicMock(records=[mock_record])
@@ -175,7 +203,10 @@ async def test_async_vector_cypher_retriever_search(async_driver: MagicMock, emb
     retriever._embedding_dimension = 3
     retriever._filterable_properties = []
 
-    with patch("neo4j_graphrag.retrievers.async_vector.supports_search_clause_async", new=AsyncMock(return_value=False)):
+    with patch(
+        "neo4j_graphrag.retrievers.async_vector.supports_search_clause_async",
+        new=AsyncMock(return_value=False),
+    ):
         result = await retriever.search(query_vector=[0.1, 0.2, 0.3], top_k=2)
 
     assert isinstance(result, RetrieverResult)
@@ -183,11 +214,95 @@ async def test_async_vector_cypher_retriever_search(async_driver: MagicMock, emb
 
 # ── default_record_formatter ───────────────────────────────────────────────────
 
+
 def test_async_vector_retriever_default_formatter(async_driver: MagicMock) -> None:
     retriever = _make_retriever(async_driver)
     record = MagicMock(spec=neo4j.Record)
-    record.get = MagicMock(side_effect=lambda k: {"score": 0.9, "node": "test-node", "nodeLabels": ["Doc"], "id": "1"}.get(k))
+    record.get = MagicMock(
+        side_effect=lambda k: {
+            "score": 0.9,
+            "node": "test-node",
+            "nodeLabels": ["Doc"],
+            "id": "1",
+        }.get(k)
+    )
     item = retriever.default_record_formatter(record)
     assert isinstance(item, RetrieverResultItem)
     assert "test-node" in item.content
+    assert item.metadata is not None
     assert item.metadata["score"] == 0.9
+
+
+# ── SEARCH-clause fallback (parity with the sync retrievers) ───────────────────
+
+_SEARCH_UNSUPPORTED = "Invalid input 'SEARCH': expected a graph pattern"
+
+
+@pytest.mark.asyncio
+async def test_async_vector_retriever_falls_back_when_search_clause_unsupported(
+    async_driver: MagicMock,
+) -> None:
+    async_driver.execute_query.side_effect = [
+        neo4j.exceptions.ClientError(_SEARCH_UNSUPPORTED),
+        MagicMock(records=[]),
+    ]
+    retriever = _make_retriever(async_driver)
+
+    with patch(
+        "neo4j_graphrag.retrievers.async_vector.supports_search_clause_async",
+        new=AsyncMock(return_value=True),
+    ):
+        await retriever.search(query_vector=[0.1, 0.2, 0.3], top_k=2)
+
+    assert async_driver.execute_query.await_count == 2
+    fallback_query = async_driver.execute_query.call_args_list[1][0][0]
+    assert "db.index.vector.queryNodes" in fallback_query
+
+
+@pytest.mark.asyncio
+async def test_async_vector_cypher_retriever_falls_back_when_search_clause_unsupported(
+    async_driver: MagicMock,
+) -> None:
+    async_driver.execute_query.side_effect = [
+        neo4j.exceptions.ClientError(_SEARCH_UNSUPPORTED),
+        MagicMock(records=[]),
+    ]
+    retriever = AsyncVectorCypherRetriever(
+        driver=async_driver,
+        index_name="my-index",
+        retrieval_query="RETURN node.title AS title, score",
+    )
+    retriever._node_label = "Movie"
+    retriever._embedding_node_property = "embedding"
+    retriever._embedding_dimension = 3
+    retriever._filterable_properties = []
+
+    with patch(
+        "neo4j_graphrag.retrievers.async_vector.supports_search_clause_async",
+        new=AsyncMock(return_value=True),
+    ):
+        await retriever.search(query_vector=[0.1, 0.2, 0.3], top_k=5)
+
+    assert async_driver.execute_query.await_count == 2
+    fallback_query = async_driver.execute_query.call_args_list[1][0][0]
+    assert "db.index.vector.queryNodes" in fallback_query
+    assert "RETURN node.title AS title, score" in fallback_query
+
+
+@pytest.mark.asyncio
+async def test_async_vector_retriever_reraises_unrelated_client_error(
+    async_driver: MagicMock,
+) -> None:
+    async_driver.execute_query.side_effect = neo4j.exceptions.ClientError(
+        "Some other failure"
+    )
+    retriever = _make_retriever(async_driver)
+
+    with patch(
+        "neo4j_graphrag.retrievers.async_vector.supports_search_clause_async",
+        new=AsyncMock(return_value=True),
+    ):
+        with pytest.raises(neo4j.exceptions.ClientError):
+            await retriever.search(query_vector=[0.1, 0.2, 0.3], top_k=2)
+
+    assert async_driver.execute_query.await_count == 1

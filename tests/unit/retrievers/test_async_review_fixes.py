@@ -9,7 +9,10 @@ from neo4j_graphrag.retrievers import (
     AsyncText2CypherRetriever,
 )
 from neo4j_graphrag.retrievers.text2cypher import READ_ONLY_QUERY_TYPE
-from neo4j_graphrag.utils.version_utils import supports_search_clause_async
+from neo4j_graphrag.utils.version_utils import (
+    clear_version_cache,
+    supports_search_clause_async,
+)
 
 
 @pytest.fixture
@@ -32,6 +35,33 @@ async def test_supports_search_clause_async_uses_async_driver(
 
     assert await supports_search_clause_async(async_driver) is True
     async_driver.execute_query.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "version_str,expected",
+    [
+        ("2026.01.0", True),
+        ("2025.12.0", False),
+        # Same Aura rule as the sync supports_search_clause: only the frozen
+        # 5.27.0 counts, and year-based Aura strings must not match.
+        ("5.27-aura", True),
+        ("5.26.0-aura", False),
+        ("2025.01-aura", False),
+    ],
+)
+async def test_supports_search_clause_async_matches_sync_version_rules(
+    async_driver: MagicMock, version_str: str, expected: bool
+) -> None:
+    clear_version_cache()
+    record = MagicMock()
+    record.__getitem__ = lambda _, key: {
+        "versions": [version_str],
+        "edition": "enterprise",
+    }[key]
+    async_driver.execute_query.return_value = ([record], None, None)
+
+    assert await supports_search_clause_async(async_driver) is expected
 
 
 @pytest.mark.asyncio

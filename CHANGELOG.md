@@ -2,6 +2,10 @@
 
 ## Next
 
+### Added
+
+- Async retrievers backed by `neo4j.AsyncDriver`: `AsyncVectorRetriever`, `AsyncVectorCypherRetriever`, `AsyncHybridRetriever`, `AsyncHybridCypherRetriever` and `AsyncText2CypherRetriever`, with async `search()`. They share the sync retrievers' SEARCH-clause detection (including the Aura `5.27.0` rule) and fallback behaviour. Closes #406.
+
 ### Changed
 
 - Changed internal column names in ParquetFormatter to avoid collisions with real properties.
