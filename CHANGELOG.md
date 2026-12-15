@@ -4,7 +4,7 @@
 
 ### Added
 
-- Async retrievers backed by `neo4j.AsyncDriver`: `AsyncVectorRetriever`, `AsyncVectorCypherRetriever`, `AsyncHybridRetriever`, `AsyncHybridCypherRetriever` and `AsyncText2CypherRetriever`, with async `search()`. They share the sync retrievers' SEARCH-clause detection (including the Aura `5.27.0` rule) and fallback behaviour. Closes #406.
+- Async retrievers backed by `neo4j.AsyncDriver`: `AsyncVectorRetriever`, `AsyncVectorCypherRetriever`, `AsyncHybridRetriever`, `AsyncHybridCypherRetriever` and `AsyncText2CypherRetriever`, with async `search()`. The vector and hybrid retrievers detect SEARCH-clause support the same way the sync ones do (including the Aura `5.27.0` rule), and the vector retrievers fall back from SEARCH the same way. `neo4j_graphrag.schema` gains `get_schema_async`, `get_structured_schema_async` and `query_database_async`. Closes #406.
 
 ### Changed
 
